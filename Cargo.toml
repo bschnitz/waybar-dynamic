@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "waybar-dynamic-core",
+    "waybar-dynamic-ctl",
+    "waybar-dynamic",
+]
+resolver = "2"

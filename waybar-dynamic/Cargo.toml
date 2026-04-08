@@ -1,0 +1,15 @@
+[package]
+name = "waybar-dynamic"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "waybar_dynamic"
+crate-type = ["cdylib"]
+
+[dependencies]
+waybar-dynamic-core = { path = "../waybar-dynamic-core" }
+waybar-cffi = "0.1.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+async-channel = "2.5"
