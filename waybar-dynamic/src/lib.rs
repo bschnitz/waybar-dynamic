@@ -4,8 +4,8 @@ use serde::Deserialize;
 use waybar_cffi::{
     gtk::{
         glib,
-        prelude::{ButtonExt, ContainerExt, StyleContextExt, WidgetExt},
-        Box as GtkBox, Button, Label, Orientation, ReliefStyle,
+        prelude::{ContainerExt, StyleContextExt, WidgetExt},
+        Box as GtkBox, EventBox, Label, Orientation,
     },
     waybar_module, InitInfo, Module,
 };
@@ -98,68 +98,60 @@ fn rebuild_ui(inner: &GtkBox, state: &SharedState) {
     }
 
     for spec in state.snapshot() {
-        let button = Button::new();
+        let label = Label::new(Some(&spec.label));
 
-        button.set_relief(ReliefStyle::None);
-
+        // Widget name maps to the CSS `#id` selector in style.css.
         if let Some(id) = &spec.id {
-            button.set_widget_name(id.as_str());
+            label.set_widget_name(id.as_str());
         }
 
-        let ctx = button.style_context();
+        // CSS classes on the label.
+        let ctx = label.style_context();
         for class in &spec.classes {
             ctx.add_class(class.as_str());
         }
 
         if let Some(tip) = &spec.tooltip {
-            button.set_tooltip_text(Some(tip.as_str()));
+            label.set_tooltip_text(Some(tip.as_str()));
         }
 
-        let label = Label::new(Some(&spec.label));
-        button.add(&label);
+        // Wrap the label in an EventBox to receive mouse events without the
+        // visual side-effects of a Button (no hover highlight, no relief).
+        // This is the same pattern Waybar uses internally for ALabel modules.
+        let event_box = EventBox::new();
+        event_box.add(&label);
 
-        if let Some(cmd) = spec.on_click.clone() {
-            button.connect_clicked(move |_| {
-                run_command(&cmd);
-            });
-        }
+        // Manual hover state — add/remove "hover" class on the label.
+        let hover_label = label.clone();
+        event_box.connect_enter_notify_event(move |_, _| {
+            hover_label.style_context().add_class("hover");
+            glib::Propagation::Proceed
+        });
 
-        if spec.on_right_click.is_some() || spec.on_middle_click.is_some() {
+        let hover_label = label.clone();
+        event_box.connect_leave_notify_event(move |_, _| {
+            hover_label.style_context().remove_class("hover");
+            glib::Propagation::Proceed
+        });
+
+        if spec.on_click.is_some() || spec.on_right_click.is_some() || spec.on_middle_click.is_some() {
+            let left_cmd = spec.on_click.clone();
             let right_cmd = spec.on_right_click.clone();
             let middle_cmd = spec.on_middle_click.clone();
-            button.connect_button_press_event(move |_, event| {
+
+            event_box.connect_button_press_event(move |_, event| {
                 match event.button() {
-                    3 => {
-                        if let Some(cmd) = &right_cmd {
-                            run_command(cmd);
-                        }
-                    }
-                    2 => {
-                        if let Some(cmd) = &middle_cmd {
-                            run_command(cmd);
-                        }
-                    }
+                    1 => { if let Some(cmd) = &left_cmd   { run_command(cmd); } }
+                    2 => { if let Some(cmd) = &middle_cmd { run_command(cmd); } }
+                    3 => { if let Some(cmd) = &right_cmd  { run_command(cmd); } }
                     _ => {}
                 }
                 glib::Propagation::Proceed
             });
         }
 
-        // Manual hover state management — CSS :hover is not reliable in CFFI modules.
-        // Adds/removes the "hover" class so style.css can use selectors like
-        // `button.active.hover` for combined state styling.
-        button.connect_enter_notify_event(|btn, _| {
-            btn.style_context().add_class("hover");
-            glib::Propagation::Proceed
-        });
-
-        button.connect_leave_notify_event(|btn, _| {
-            btn.style_context().remove_class("hover");
-            glib::Propagation::Proceed
-        });
-
-        inner.add(&button);
-        button.show_all();
+        inner.add(&event_box);
+        event_box.show_all();
     }
 
     inner.show();
