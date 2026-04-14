@@ -75,8 +75,6 @@ pub fn spawn_listener(
                         Ok(m) => m,
                         Err(e) => {
                             eprintln!("waybar-dynamic: invalid message: {}", e);
-                            // Bad message — skip it but keep the connection open
-                            // in case the client sends more lines.
                             continue;
                         }
                     };
