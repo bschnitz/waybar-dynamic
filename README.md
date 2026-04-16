@@ -69,27 +69,22 @@ This produces two artifacts:
 
 ## Installation
 
-### From a local clone (recommended)
+### From crates.io (recommended)
 
 ```sh
-# Install the CLI tool (includes the install subcommand)
-cargo install --path waybar-dynamic-ctl
+# Install the CLI tool
+cargo install waybar-dynamic-ctl
 
-# Build and install the .so to ~/.config/waybar/modules/
+# Clone, build the .so, and install it to ~/.config/waybar/modules/
+git clone https://github.com/AriaSeitia/waybar-dynamic
+cd waybar-dynamic
 waybar-dynamic-ctl install
 ```
 
-### From crates.io (once published)
+### From a local clone
 
 ```sh
-cargo install waybar-dynamic-ctl
-```
-
-Then clone the repo and run the install command to build the `.so`:
-
-```sh
-git clone https://github.com/AriaSeitia/waybar-dynamic
-cd waybar-dynamic
+cargo install --path waybar-dynamic-ctl
 waybar-dynamic-ctl install
 ```
 
