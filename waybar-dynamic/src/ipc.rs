@@ -12,6 +12,10 @@ use crate::state::SharedState;
 /// Each newline-delimited JSON message is applied to `state`.
 /// After each update, an idle callback is posted to the GTK main loop
 /// via the async channel so the UI rebuild runs on the correct thread.
+///
+/// The listener runs for the lifetime of the process. Waybar does not
+/// call `init()` again after output changes, so the listener must keep
+/// accepting connections even if the GTK widget tree has been rebuilt.
 pub fn spawn_listener(
     socket_path: PathBuf,
     state: SharedState,
@@ -79,11 +83,21 @@ pub fn spawn_listener(
                         }
                     };
 
+                    let widget_count = match &msg {
+                        IpcMessage::SetAll { widgets } => widgets.len(),
+                        IpcMessage::Patch { upsert, .. } => upsert.len(),
+                        IpcMessage::Clear => 0,
+                    };
+
                     match msg {
                         IpcMessage::SetAll { widgets } => state.set_all(widgets),
                         IpcMessage::Patch { upsert, remove } => state.patch(upsert, remove),
                         IpcMessage::Clear => state.clear(),
                     }
+                    eprintln!(
+                        "waybar-dynamic: received message, state now has {} widget(s)",
+                        widget_count
+                    );
 
                     // Post the UI rebuild to the GTK main thread.
                     let cb = Arc::clone(&on_update);
