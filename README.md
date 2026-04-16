@@ -389,6 +389,103 @@ cat my-widgets.json | waybar-dynamic-ctl --name waybar_dynamic send
 
 ## Examples
 
+### Quick-launch bar + system status indicators
+
+These two examples run as separate waybar-dynamic instances. The
+quick-launch bar shows clickable buttons with Nerd Font icons. The
+status indicators use CSS classes to reflect state — green for ok,
+yellow for warnings, red for critical, and grey for muted/inactive.
+
+**Screenshot 1** — VPN disconnected, 12 unread messages (critical):
+
+![status critical](screenshot-1.png)
+
+**Screenshot 2** — everything ok, inbox cleared:
+
+![status ok](screenshot-2.png)
+
+**Waybar config** (two instances, one per use-case):
+
+```jsonc
+"modules-center": ["cffi/launch", "cffi/status"],
+
+"cffi/launch": {
+    "module_path": "~/.config/waybar/modules/libwaybar_dynamic.so",
+    "name": "launch",
+    "spacing": 4
+},
+"cffi/status": {
+    "module_path": "~/.config/waybar/modules/libwaybar_dynamic.so",
+    "name": "status",
+    "spacing": 6
+}
+```
+
+**CSS** (`~/.config/waybar/style.css`):
+
+```css
+/* Quick Launch */
+#waybar-dynamic.launch label {
+    padding: 0 6px;
+    color: #cdd6f4;
+    font-size: 14px;
+    border-radius: 4px;
+}
+#waybar-dynamic.launch label.hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* System Status */
+#waybar-dynamic.status label          { padding: 0 8px; color: #a6adc8; font-size: 12px; }
+#waybar-dynamic.status label.ok       { color: #a6e3a1; }
+#waybar-dynamic.status label.warn     { color: #f9e2af; }
+#waybar-dynamic.status label.critical { color: #f38ba8; font-weight: bold; }
+#waybar-dynamic.status label.muted    { color: #6c7086; }
+```
+
+**Populate the quick-launch bar** (`set_all`):
+
+```sh
+waybar-dynamic-ctl --name launch send '{
+    "op": "set_all",
+    "widgets": [
+        {"id": "ff",    "label": " Firefox",  "on_click": "firefox"},
+        {"id": "term",  "label": " Terminal", "on_click": "kitty"},
+        {"id": "files", "label": " Files",   "on_click": "thunar"},
+        {"id": "code",  "label": " Code",     "on_click": "code"}
+    ]
+}'
+```
+
+**Set initial status** (`set_all`):
+
+```sh
+waybar-dynamic-ctl --name status send '{
+    "op": "set_all",
+    "widgets": [
+        {"id": "vpn",  "label": "󰌾 VPN",  "classes": ["ok"],    "tooltip": "Connected to office-vpn"},
+        {"id": "sync", "label": "󰑓 Sync", "classes": ["ok"],    "tooltip": "All files synced"},
+        {"id": "mic",  "label": "󰍬 Mic",  "classes": ["muted"], "tooltip": "Microphone muted"},
+        {"id": "mail", "label": "󰇮 3",    "classes": ["warn"],  "tooltip": "3 unread messages"}
+    ]
+}'
+```
+
+**Update individual indicators** (`patch` — only changes what's different):
+
+```sh
+# VPN dropped, mail piling up
+waybar-dynamic-ctl --name status send '{
+    "op": "patch",
+    "upsert": [
+        {"id": "vpn",  "label": "󰌿 VPN",  "classes": ["critical"], "tooltip": "VPN disconnected!"},
+        {"id": "mail", "label": "󰇮 12",   "classes": ["critical"], "tooltip": "12 unread messages"}
+    ]
+}'
+```
+
+---
+
 ### Sway workspace indicator
 
 Update the bar whenever the active workspace changes:
