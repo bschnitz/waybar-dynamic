@@ -1,5 +1,6 @@
 use std::io::{self, Read, Write};
 use std::os::unix::net::UnixStream;
+use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use waybar_dynamic_core::protocol::IpcMessage;
@@ -29,7 +30,7 @@ enum Command {
     },
 }
 
-fn main() {
+fn run() -> Result<(), String> {
     let cli = Cli::parse();
 
     match cli.command {
@@ -40,37 +41,42 @@ fn main() {
                     let mut buf = String::new();
                     io::stdin()
                         .read_to_string(&mut buf)
-                        .expect("failed to read stdin");
+                        .map_err(|e| format!("failed to read stdin: {e}"))?;
                     buf
                 }
             };
 
             // Validate and re-serialize as compact single-line JSON.
-            // This ensures the message is always on one line regardless of
-            // how the input was formatted (pretty-printed, multi-line, etc.).
-            let msg: IpcMessage =
-                serde_json::from_str(&raw).expect("invalid JSON: not a valid IpcMessage");
-            let compact =
-                serde_json::to_string(&msg).expect("failed to serialize message");
+            let msg: IpcMessage = serde_json::from_str(&raw)
+                .map_err(|e| format!("invalid JSON: {e}"))?;
+            let compact = serde_json::to_string(&msg)
+                .map_err(|e| format!("failed to serialize: {e}"))?;
 
             let path = socket_path(&cli.name);
-            let mut stream = UnixStream::connect(&path).unwrap_or_else(|e| {
-                eprintln!(
-                    "error: could not connect to socket {}: {}",
-                    path.display(),
-                    e
-                );
-                std::process::exit(1);
-            });
+            let mut stream = UnixStream::connect(&path)
+                .map_err(|e| format!("could not connect to {}: {e}", path.display()))?;
 
-            // Send compact JSON followed by newline as message delimiter.
             stream
                 .write_all(compact.as_bytes())
-                .expect("failed to write to socket");
+                .map_err(|e| format!("failed to write: {e}"))?;
             stream
                 .write_all(b"\n")
-                .expect("failed to write delimiter");
-            stream.flush().expect("failed to flush socket");
+                .map_err(|e| format!("failed to write delimiter: {e}"))?;
+            stream
+                .flush()
+                .map_err(|e| format!("failed to flush: {e}"))?;
+        }
+    }
+
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(msg) => {
+            eprintln!("error: {msg}");
+            ExitCode::FAILURE
         }
     }
 }

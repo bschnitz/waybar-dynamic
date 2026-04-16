@@ -1,7 +1,13 @@
 [package]
 name = "waybar-dynamic"
 version = "0.1.0"
-edition = "2024"
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Dynamic widget CFFI module for Waybar — add, update, and remove widgets at runtime via Unix socket."
+keywords = ["waybar", "gtk", "widget", "cffi"]
+categories = ["gui"]
 
 [lib]
 name = "waybar_dynamic"

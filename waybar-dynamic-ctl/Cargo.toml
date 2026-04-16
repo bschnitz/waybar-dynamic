@@ -1,7 +1,13 @@
 [package]
 name = "waybar-dynamic-ctl"
 version = "0.1.0"
-edition = "2024"
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "CLI tool for controlling waybar-dynamic modules via Unix socket."
+keywords = ["waybar", "cli", "widget"]
+categories = ["command-line-utilities"]
 
 [[bin]]
 name = "waybar-dynamic-ctl"

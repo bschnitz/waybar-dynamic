@@ -70,7 +70,7 @@ impl Module for DynamicModule {
                 .push(inner);
         });
 
-        let mut registry = LISTENER_REGISTRY.lock().unwrap();
+        let mut registry = LISTENER_REGISTRY.lock().expect("waybar-dynamic: poisoned mutex");
 
         if let Some(state) = registry.get(&config.name).cloned() {
             // Listener already exists — rebuild all containers with current state.

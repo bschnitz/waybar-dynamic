@@ -540,6 +540,24 @@ Style instances independently:
 .status label { font-size: 11px; color: #6c7086; }
 ```
 
+### Multi-output behaviour
+
+Waybar creates one bar per output (monitor). Each bar gets its own CFFI
+module instance, all sharing the same `name`. waybar-dynamic handles this
+transparently:
+
+- **One socket per name** — only the first `init()` call creates the
+  listener. Subsequent calls (from additional output bars) reuse the
+  existing listener and shared state.
+- **All bars updated together** — when a message arrives, every live
+  container for that instance name is rebuilt.
+- **Dead bars pruned automatically** — when an output is removed (e.g. a
+  monitor is unplugged), the orphaned GTK container is detected via
+  `is_realized()` and silently dropped on the next rebuild.
+
+This means output hotplug, virtual output creation/removal, and
+`swaymsg reload` all work without losing widget state.
+
 ---
 
 ## Troubleshooting
