@@ -10,4 +10,4 @@ resolver = "2"
 edition = "2024"
 authors = ["Benjamin Schnitzler <benjamin.schnitzler.github@e.mail.de>"]
 license = "MIT"
-repository = "https://github.com/AriaSeitia/waybar-dynamic"
+repository = "https://github.com/bschnitz/waybar-dynamic"

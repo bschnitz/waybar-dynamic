@@ -43,7 +43,7 @@ toolchain with GTK 3 development headers (`libgtk-3-dev` on
 Debian/Ubuntu, `gtk3` on Arch).
 
 ```sh
-git clone https://github.com/AriaSeitia/waybar-dynamic
+git clone https://github.com/bschnitz/waybar-dynamic
 cd waybar-dynamic
 cargo build --release
 mkdir -p ~/.config/waybar/modules
