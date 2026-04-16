@@ -1,6 +1,6 @@
 # waybar-dynamic
 
-A Waybar CFFI module written in Rust that allows you to dynamically populate a
+A [Waybar](https://github.com/Alexays/Waybar) CFFI module written in Rust that allows you to dynamically populate a
 section of your Waybar with labelled, clickable widgets — controlled in real
 time from any external process via a Unix Domain Socket.
 
