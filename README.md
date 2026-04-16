@@ -51,7 +51,7 @@ all at once or patched individually without restarting Waybar.
 ## Building
 
 ```sh
-git clone https://github.com/yourname/waybar-dynamic
+git clone https://github.com/AriaSeitia/waybar-dynamic
 cd waybar-dynamic
 cargo build --release
 ```
@@ -67,15 +67,43 @@ This produces two artifacts:
 
 ## Installation
 
+### From a local clone (recommended)
+
 ```sh
-# Create the Waybar modules directory if it does not exist yet
+# Install the CLI tool (includes the install subcommand)
+cargo install --path waybar-dynamic-ctl
+
+# Build and install the .so to ~/.config/waybar/modules/
+waybar-dynamic-ctl install
+```
+
+### From crates.io (once published)
+
+```sh
+cargo install waybar-dynamic-ctl
+```
+
+Then clone the repo and run the install command to build the `.so`:
+
+```sh
+git clone https://github.com/AriaSeitia/waybar-dynamic
+cd waybar-dynamic
+waybar-dynamic-ctl install
+```
+
+### Manual
+
+```sh
+cargo build --release
 mkdir -p ~/.config/waybar/modules
-
-# Install the shared library
 cp target/release/libwaybar_dynamic.so ~/.config/waybar/modules/
-
-# Install the CLI tool somewhere on your PATH
 cp target/release/waybar-dynamic-ctl ~/.local/bin/
+```
+
+You can pass a custom destination to `install`:
+
+```sh
+waybar-dynamic-ctl install /usr/lib/waybar/modules/
 ```
 
 ---
