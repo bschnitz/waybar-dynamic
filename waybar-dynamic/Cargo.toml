@@ -14,7 +14,7 @@ name = "waybar_dynamic"
 crate-type = ["cdylib"]
 
 [dependencies]
-waybar-dynamic-core = { path = "../waybar-dynamic-core" }
+waybar-dynamic-core = { version = "0.1.0", path = "../waybar-dynamic-core" }
 waybar-cffi = "0.1.1"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

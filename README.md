@@ -8,6 +8,8 @@ Each widget can carry arbitrary CSS classes and an optional id, so you have the
 same styling flexibility as Waybar's built-in modules. Widgets can be replaced
 all at once or patched individually without restarting Waybar.
 
+![Example Screenshot](screenshot-1.png)
+
 ---
 
 ## Table of Contents
