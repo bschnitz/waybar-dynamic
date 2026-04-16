@@ -15,8 +15,6 @@ all at once or patched individually without restarting Waybar.
 ## Table of Contents
 
 - [Features](#features)
-- [Requirements](#requirements)
-- [Building](#building)
 - [Installation](#installation)
 - [Waybar Configuration](#waybar-configuration)
 - [CSS Styling](#css-styling)
@@ -24,6 +22,7 @@ all at once or patched individually without restarting Waybar.
 - [CLI Reference](#cli-reference)
 - [Examples](#examples)
 - [Multiple Instances](#multiple-instances)
+- [Building from source](#building-from-source)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -38,38 +37,11 @@ all at once or patched individually without restarting Waybar.
 
 ---
 
-## Requirements
-
-**Runtime:**
-- Waybar ≥ 0.12.0 (with CFFI support)
-- GTK 3
-
-**Build:**
-- Rust toolchain (edition 2024, stable)
-- GTK 3 development headers (`libgtk-3-dev` on Debian/Ubuntu, `gtk3` on Arch)
-
----
-
-## Building
-
-```sh
-git clone https://github.com/AriaSeitia/waybar-dynamic
-cd waybar-dynamic
-cargo build --release
-```
-
-This produces two artifacts:
-
-| File | Purpose |
-|---|---|
-| `target/release/libwaybar_dynamic.so` | The Waybar CFFI module |
-| `target/release/waybar-dynamic-ctl` | The CLI control tool |
-
----
-
 ## Installation
 
-### From crates.io (recommended)
+Requires Waybar ≥ 0.12.0 (with CFFI support), GTK 3, and a Rust
+toolchain with GTK 3 development headers (`libgtk-3-dev` on
+Debian/Ubuntu, `gtk3` on Arch).
 
 ```sh
 # Install the CLI tool
@@ -81,27 +53,7 @@ cd waybar-dynamic
 waybar-dynamic-ctl install
 ```
 
-### From a local clone
-
-```sh
-cargo install --path waybar-dynamic-ctl
-waybar-dynamic-ctl install
-```
-
-### Manual
-
-```sh
-cargo build --release
-mkdir -p ~/.config/waybar/modules
-cp target/release/libwaybar_dynamic.so ~/.config/waybar/modules/
-cp target/release/waybar-dynamic-ctl ~/.local/bin/
-```
-
-You can pass a custom destination to `install`:
-
-```sh
-waybar-dynamic-ctl install /usr/lib/waybar/modules/
-```
+You can pass a custom destination: `waybar-dynamic-ctl install /usr/lib/waybar/modules/`
 
 ---
 
@@ -679,6 +631,30 @@ transparently:
 
 This means output hotplug, virtual output creation/removal, and
 `swaymsg reload` all work without losing widget state.
+
+---
+
+## Building from source
+
+```sh
+git clone https://github.com/AriaSeitia/waybar-dynamic
+cd waybar-dynamic
+cargo build --release
+```
+
+This produces two artifacts:
+
+| File | Purpose |
+|---|---|
+| `target/release/libwaybar_dynamic.so` | The Waybar CFFI module |
+| `target/release/waybar-dynamic-ctl` | The CLI control tool |
+
+Copy them manually or use the install command:
+
+```sh
+cargo install --path waybar-dynamic-ctl
+waybar-dynamic-ctl install
+```
 
 ---
 
