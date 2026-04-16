@@ -44,16 +44,15 @@ toolchain with GTK 3 development headers (`libgtk-3-dev` on
 Debian/Ubuntu, `gtk3` on Arch).
 
 ```sh
-# Install the CLI tool
-cargo install waybar-dynamic-ctl
-
-# Clone, build the .so, and install it to ~/.config/waybar/modules/
 git clone https://github.com/AriaSeitia/waybar-dynamic
 cd waybar-dynamic
+cargo install --path waybar-dynamic-ctl
 waybar-dynamic-ctl install
 ```
 
-You can pass a custom destination: `waybar-dynamic-ctl install /usr/lib/waybar/modules/`
+This installs the `waybar-dynamic-ctl` CLI tool and copies
+`libwaybar_dynamic.so` to `~/.config/waybar/modules/`. Pass a custom
+destination with `waybar-dynamic-ctl install /other/path/`.
 
 ---
 
